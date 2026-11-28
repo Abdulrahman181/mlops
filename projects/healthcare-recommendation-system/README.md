@@ -188,7 +188,7 @@ make load-clickhouse     # bulk-inserts raw CSVs into ClickHouse
 
 **Via Airflow (recommended):**
 
-Open [http://localhost:8081](http://localhost:8081), log in as `admin / admin_secret_2026`, enable all 6 dags, and trigger `dag_ingest_to_hdfs`. Each DAG automatically triggers the next.
+Open [http://localhost:8081](http://localhost:8081), log in as `admin / <set via environment>`, enable all 6 dags, and trigger `dag_ingest_to_hdfs`. Each DAG automatically triggers the next.
 
 
 ### 7. Open the interfaces
@@ -430,9 +430,9 @@ All three models log to the same MLflow experiment (`healthcare-recommendations`
 
 ### Model 1 — ALS Collaborative Filtering
 
-**File:** `src/models/collaborative_filtering.py`  
-**Trigger:** `make run-als`  
-**Framework:** Spark MLlib  
+**File:** `src/models/collaborative_filtering.py`
+**Trigger:** `make run-als`
+**Framework:** Spark MLlib
 **MLflow registry name:** `healthcare-collaborative-filtering`
 
 Builds a patient × medication implicit feedback matrix from prescription history and trains ALS:
@@ -454,9 +454,9 @@ Evaluated on a held-out 20% split. Logged metrics: `rmse`, `precision_at_k`, `nd
 
 ### Model 2 — Content-Based Filtering (v3)
 
-**File:** `src/models/content_based.py`  
-**Trigger:** `make run-content-based`  
-**Framework:** scikit-learn  
+**File:** `src/models/content_based.py`
+**Trigger:** `make run-content-based`
+**Framework:** scikit-learn
 **MLflow registry name:** `healthcare-content-based`
 
 TF-IDF vectorises condition and medication features, then uses cosine similarity between patient profiles to find relevant medications. Version 3 adds:
@@ -474,9 +474,9 @@ Logged metrics: `mean_auc_roc`, `mean_auc_pr`, `ndcg_at_k`.
 
 ### Model 3 — Hybrid XGBoost Ensemble
 
-**File:** `src/models/hybrid_model.py`  
-**Trigger:** `make run-hybrid`  
-**Framework:** XGBoost 2.0.3  
+**File:** `src/models/hybrid_model.py`
+**Trigger:** `make run-hybrid`
+**Framework:** XGBoost 2.0.3
 **MLflow registry name:** `healthcare-hybrid-xgboost`
 
 Frames recommendation as binary classification: positive samples are `(patient, medication)` pairs that were actually prescribed; negatives are randomly sampled at a 3:1 ratio.
@@ -734,10 +734,10 @@ All DAGs set `schedule_interval=None` (manual trigger only) and `catchup=False`.
 
 | Service | Username | Password |
 |---|---|---|
-| Airflow | `admin` | `admin_secret_2026` |
-| ClickHouse | `healthcare_user` | `ch_secret_2026` |
-| PostgreSQL | `airflow` | `airflow_secret_2026` |
-| pgAdmin | `admin@healthcare.com` | `pgadmin_secret_2026` |
+| Airflow | `admin` | `<set via environment>` |
+| ClickHouse | `healthcare_user` | `<set via environment>` |
+| PostgreSQL | `airflow` | `<set via environment>` |
+| pgAdmin | `admin@healthcare.com` | `pg<set via environment>` |
 
 ---
 
@@ -751,7 +751,7 @@ All variables are read from `.env` and injected via `env_file` in `docker-compos
 | `CLICKHOUSE_PORT` | `8123` | ClickHouse HTTP connections |
 | `CLICKHOUSE_DB` | `healthcare` | All services |
 | `CLICKHOUSE_USER` | `healthcare_user` | All services |
-| `CLICKHOUSE_PASSWORD` | `ch_secret_2026` | All services |
+| `CLICKHOUSE_PASSWORD` | `<set via environment>` | All services |
 | `HDFS_NAMENODE_HOST` | `namenode` | Airflow DAGs, Spark jobs |
 | `HDFS_NAMENODE_PORT` | `9001` | HDFS RPC connections |
 | `SPARK_MASTER` | `spark://spark-master:7077` | All `spark-submit` calls |
@@ -763,7 +763,7 @@ All variables are read from `.env` and injected via `env_file` in `docker-compos
 | `AIRFLOW__CORE__EXECUTOR` | `LocalExecutor` | Airflow |
 | `AIRFLOW__CORE__DEFAULT_TIMEZONE` | `Africa/Cairo` | Airflow |
 | `_AIRFLOW_WWW_USER_USERNAME` | `admin` | Airflow init container |
-| `_AIRFLOW_WWW_USER_PASSWORD` | `admin_secret_2026` | Airflow init container |
+| `_AIRFLOW_WWW_USER_PASSWORD` | `<set via environment>` | Airflow init container |
 | `_PIP_ADDITIONAL_REQUIREMENTS` | `clickhouse-connect>=0.7.0 pandas>=2.0.0 hdfs` | Airflow worker pip install |
 
 > `.env` is listed in `.gitignore` and must never be committed to version control.
@@ -807,13 +807,13 @@ make ps       # confirm spark-master shows as healthy
 make verify   # check all service health endpoints
 ```
 
-**Out-of-memory during model training:**  
+**Out-of-memory during model training:**
 Raise `SPARK_EXECUTOR_MEMORY` and `SPARK_WORKER_MEMORY` in `.env`, then `make restart`.
 
-**MLflow shows no registered model versions:**  
+**MLflow shows no registered model versions:**
 Confirm training completed (`make train-all`), then check http://localhost:5001 → Models.
 
-**`make generate-data` fails with "java: command not found":**  
+**`make generate-data` fails with "java: command not found":**
 Install Java 11: `sudo apt install openjdk-11-jdk` (Ubuntu) or `brew install openjdk@11` (macOS).
 
 ---

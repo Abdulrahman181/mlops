@@ -18,7 +18,7 @@ from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.utils.dates import days_ago
 from airflow.operators.python import PythonOperator
-from airflow.operators.trigger_dagrun import TriggerDagRunOperator  
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 
 default_args = {
     "owner": "healthcare",
@@ -43,7 +43,7 @@ CH_HOST = "clickhouse"
 CH_PORT = "8123"          # native TCP — faster than HTTP for bulk inserts
 CH_DB   = "healthcare"
 CH_USER = "healthcare_user"
-CH_PASS = "ch_secret_2026"
+CH_PASS = __import__("os").environ["CLICKHOUSE_PASSWORD"]
 
 # Raw data dir inside Airflow container (volume-mounted from host ./data/raw)
 RAW_DIR = "/opt/airflow/data/raw"
@@ -90,7 +90,7 @@ with DAG(
         'CH_HOST': 'clickhouse',              # Service name in docker-compose
         'RAW_DIR': '/opt/airflow/data/raw',    # Path inside Airflow container
         'CH_USER': 'healthcare_user',
-        'CH_PASS': 'ch_secret_2026',
+        'CH_PASS': '__import__("os").environ["CLICKHOUSE_PASSWORD"]',
         'CH_DB':   'healthcare'
     },
     execution_timeout=timedelta(minutes=60),

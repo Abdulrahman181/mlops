@@ -5,9 +5,9 @@ x-airflow-common: &airflow-common
   environment:
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__DEFAULT_TIMEZONE: "Africa/Cairo"
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/airflow
-    AIRFLOW__CORE__FERNET_KEY: 46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdW0M=
-    AIRFLOW__WEBSERVER__SECRET_KEY: healthcare_webserver_secret_2026
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY:?set AIRFLOW__CORE__FERNET_KEY}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY:?set AIRFLOW__WEBSERVER__SECRET_KEY}
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
     AIRFLOW_HOME: /opt/airflow
@@ -17,13 +17,13 @@ x-airflow-common: &airflow-common
     CLICKHOUSE_PORT: "8123"
     CLICKHOUSE_DB: healthcare
     CLICKHOUSE_USER: healthcare_user
-    CLICKHOUSE_PASSWORD: ch_secret_2026
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}
     HDFS_NAMENODE_HOST: namenode
     HDFS_NAMENODE_PORT: "9001"
     MLFLOW_TRACKING_URI: http://mlflow:5001
     _AIRFLOW_WWW_USER_CREATE: "true"
     _AIRFLOW_WWW_USER_USERNAME: admin
-    _AIRFLOW_WWW_USER_PASSWORD: admin_secret_2026
+    _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD}
     _AIRFLOW_WWW_USER_FIRSTNAME: Healthcare
     _AIRFLOW_WWW_USER_LASTNAME: Admin
     _AIRFLOW_WWW_USER_EMAIL: admin@healthcare.local
@@ -61,13 +61,13 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow_secret_2026
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: airflow
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/postgres/init-mlflow-db.sql:/docker-entrypoint-initdb.d/init-mlflow-db.sql
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U airflow"]
       interval: 5s
@@ -83,9 +83,9 @@ services:
     container_name: pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@healthcare.com
-      PGADMIN_DEFAULT_PASSWORD: pgadmin_secret_2026
+      PGADMIN_DEFAULT_PASSWORD: pg${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD}
     ports:
-      - "5055:80"
+      - "127.0.0.1:5055:80"
     depends_on:
       - postgres
     networks:
@@ -106,8 +106,8 @@ services:
       - ./docker/clickhouse/init:/docker-entrypoint-initdb.d:ro
       - ./data/features:/mnt/features
     ports:
-      - "8123:8123"
-      - "9900:9000"
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9900:9000"
     ulimits:
       nofile:
         soft: 262144
@@ -139,8 +139,8 @@ services:
       - ./models:/mnt/models
       - mlflow_artifacts:/mlflow/artifacts
     ports:
-      - "9870:9870"
-      - "9001:9001"
+      - "127.0.0.1:9870:9870"
+      - "127.0.0.1:9001:9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9870"]
       interval: 30s
@@ -159,7 +159,7 @@ services:
     volumes:
       - datanode_data:/hadoop/dfs/data
     ports:
-      - "9864:9864"
+      - "127.0.0.1:9864:9864"
     depends_on:
       - namenode
 
@@ -171,7 +171,7 @@ services:
     environment:
       SERVICE_PRECONDITION: "namenode:9001 namenode:9870 datanode:9864"
     ports:
-      - "8088:8088"
+      - "127.0.0.1:8088:8088"
     depends_on:
       - namenode
       - datanode
@@ -184,7 +184,7 @@ services:
     environment:
       SERVICE_PRECONDITION: "namenode:9001 namenode:9870 datanode:9864 resourcemanager:8088"
     ports:
-      - "8042:8042"
+      - "127.0.0.1:8042:8042"
     depends_on:
       - resourcemanager
 
@@ -198,7 +198,7 @@ services:
     volumes:
       - historyserver_data:/hadoop/yarn/timeline
     ports:
-      - "8188:8188"
+      - "127.0.0.1:8188:8188"
     depends_on:
       - resourcemanager
 
@@ -223,9 +223,9 @@ services:
       - ./data:/opt/airflow/data
       - ./models:/opt/airflow/models
     ports:
-      - "8080:8080"
-      - "7077:7077"
-      - "6066:6066"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:7077:7077"
+      - "127.0.0.1:6066:6066"
     networks:
       - healthcare_net
     restart: unless-stopped
@@ -249,7 +249,7 @@ services:
       - ./data:/opt/airflow/data
       - ./models:/opt/airflow/models
     ports:
-      - "8082:8081"
+      - "127.0.0.1:8082:8081"
     depends_on:
       - spark-master
     networks:
@@ -268,9 +268,9 @@ services:
     env_file: .env
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/airflow
-      AIRFLOW__CORE__FERNET_KEY: 46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdW0M=
-      AIRFLOW__WEBSERVER__SECRET_KEY: healthcare_webserver_secret_2026
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY:?set AIRFLOW__CORE__FERNET_KEY}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY:?set AIRFLOW__WEBSERVER__SECRET_KEY}
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW_HOME: /opt/airflow
     volumes:
@@ -289,7 +289,7 @@ services:
     container_name: airflow-webserver
     command: webserver
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 30s
@@ -325,12 +325,12 @@ services:
       dockerfile: Dockerfile
     container_name: mlflow
     environment:
-      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/mlflow
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/mlflow
       MLFLOW_ARTIFACT_ROOT: /mlflow/artifacts
     volumes:
       - mlflow_artifacts:/mlflow/artifacts
     ports:
-      - "5001:5001"
+      - "127.0.0.1:5001:5001"
     depends_on:
       postgres:
         condition: service_healthy
@@ -351,7 +351,7 @@ services:
       - CLICKHOUSE_HTTP_PORT=8123
       - CLICKHOUSE_DB=healthcare
       - CLICKHOUSE_USER=healthcare_user
-      - CLICKHOUSE_PASSWORD=ch_secret_2026
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}
       - MLFLOW_TRACKING_URI=http://mlflow:5001
       - FLASK_ENV=development
       - NAMENODE_HOST=namenode
@@ -361,9 +361,9 @@ services:
       - ./notebooks:/opt/airflow/notebooks
       - mlflow_artifacts:/mlflow/artifacts
     ports:
-      - "5050:5050"
-      - "8501:8501"
-      - "8888:8888"
+      - "127.0.0.1:5050:5050"
+      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:8888:8888"
     depends_on:
       clickhouse:
         condition: service_healthy

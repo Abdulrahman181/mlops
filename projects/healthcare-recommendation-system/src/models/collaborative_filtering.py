@@ -34,7 +34,7 @@ CH_HOST           = os.environ.get("CLICKHOUSE_HOST", "clickhouse")
 CH_PORT           = os.environ.get("CLICKHOUSE_HTTP_PORT", "8123")
 CH_DB             = os.environ.get("CLICKHOUSE_DB", "healthcare")
 CH_USER           = os.environ.get("CLICKHOUSE_USER", "healthcare_user")
-CH_PASS           = os.environ.get("CLICKHOUSE_PASSWORD", "ch_secret_2026")
+CH_PASS           = os.environ["CLICKHOUSE_PASSWORD"]
 HDFS_MODELS       = "hdfs://namenode:9001/models/collaborative_filtering"
 MODEL_NAME        = "healthcare-collaborative-filtering"
 EXPERIMENT_NAME   = "healthcare-recommendations"
@@ -76,7 +76,7 @@ def get_ch_client():
 
 def load_interaction_matrix(spark, client):
     print("==> Loading interactions from ClickHouse...")
-    
+
     # Still using the client but keeping it minimal
     # Ensure compress=False is in your get_ch_client!
     raw_data = client.query_df("""
@@ -86,17 +86,17 @@ def load_interaction_matrix(spark, client):
         FROM healthcare.medications
         WHERE patient_id != '' AND code != ''
     """)
-    
+
     # Convert to Spark immediately
     raw_spark_df = spark.createDataFrame(raw_data)
     raw_spark_df = raw_spark_df.withColumn("rating", F.lit(1.0))
 
     print("==> Encoding IDs with StringIndexer...")
-    
+
     # Use StringIndexer: This handles the mapping of UUIDs to Integers automatically
     p_indexer = StringIndexer(inputCol="patient_id", outputCol="patient_idx", handleInvalid="skip")
     m_indexer = StringIndexer(inputCol="medication_code", outputCol="med_idx", handleInvalid="skip")
-    
+
     pipeline = Pipeline(stages=[p_indexer, m_indexer])
     pipeline_model = pipeline.fit(raw_spark_df)
     interactions_df = pipeline_model.transform(raw_spark_df)
@@ -138,7 +138,7 @@ def train(spark, interactions_df, pipeline_model):
             **ALS_PARAMS,
             seed=SEED
         )
-        
+
         print("==> Training ALS model...")
         model = als.fit(train_df)
 

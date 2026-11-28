@@ -17,7 +17,7 @@ Environment variables (all read via src/utils/config.py)
   CLICKHOUSE_HOST      default: clickhouse
   CLICKHOUSE_PORT      default: 8123   (HTTP interface)
   CLICKHOUSE_USER      default: healthcare_user
-  CLICKHOUSE_PASSWORD  default: ch_secret_2026
+  CLICKHOUSE_PASSWORD  default: __import__("os").environ["CLICKHOUSE_PASSWORD"]
   CLICKHOUSE_DATABASE  default: healthcare
   DATA_DIR             default: /opt/airflow/data/raw
 """
@@ -210,7 +210,7 @@ def _get_schema_columns(client, database: str, table: str) -> list[str]:
 def _coerce_temporals(chunk: pd.DataFrame, table: str) -> pd.DataFrame:
     import datetime
     import pandas as pd
-    
+
     # Ensure these are simple naive objects
     CH_MIN_DATE = datetime.date(1925, 1, 1)
     CH_MIN_DT = datetime.datetime(1925, 1, 1, 0, 0, 0)
@@ -220,7 +220,7 @@ def _coerce_temporals(chunk: pd.DataFrame, table: str) -> pd.DataFrame:
             continue
         # .dt.tz_localize(None) strips timezone info if it exists
         parsed = pd.to_datetime(chunk[col], errors="coerce").dt.tz_localize(None)
-        
+
         chunk[col] = [
             max(v.date(), CH_MIN_DATE) if pd.notnull(v) else None
             for v in parsed
@@ -231,7 +231,7 @@ def _coerce_temporals(chunk: pd.DataFrame, table: str) -> pd.DataFrame:
             continue
         # .dt.tz_localize(None) is the key here
         parsed = pd.to_datetime(chunk[col], errors="coerce").dt.tz_localize(None)
-        
+
         chunk[col] = [
             max(v.to_pydatetime(), CH_MIN_DT) if pd.notnull(v) else None
             for v in parsed

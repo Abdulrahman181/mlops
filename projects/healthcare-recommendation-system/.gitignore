@@ -16,3 +16,8 @@ dist/
 build/
 .pytest_cache/
 *.ipynb_checkpoints/
+
+# Local secrets and generated credentials
+.env
+.env.*
+!.env.example

@@ -38,7 +38,7 @@ CH_HOST  = "clickhouse"
 CH_PORT  = "8123"
 CH_DB    = "healthcare"
 CH_USER  = "healthcare_user"
-CH_PASS  = "ch_secret_2026"
+CH_PASS  = __import__("os").environ["CLICKHOUSE_PASSWORD"]
 HDFS_URL = 'http://namenode:9870'
 HDFS_PATH = "/data/features/patient_features"
 
@@ -157,7 +157,7 @@ def _load_features_to_clickhouse(**ctx):
 
     if "/opt/airflow/src" not in sys.path:
         sys.path.insert(0, "/opt/airflow/src")
-    
+
     client_ch = get_client()
     client_hdfs = InsecureClient(HDFS_URL, user='root')
 
@@ -189,16 +189,16 @@ def _load_features_to_clickhouse(**ctx):
     total = 0
     for file_name in sorted(parquet_files):
         full_hdfs_path = f"{HDFS_PATH}/{file_name}"
-        
+
         # 3. Stream from HDFS directly into a Pandas DataFrame
         with client_hdfs.read(full_hdfs_path) as reader:
             # We read the binary stream into BytesIO so pandas can parse it
             df = pd.read_parquet(io.BytesIO(reader.read()))
-            
+
             # Filter for the columns we want in ClickHouse
             keep = [c for c in CH_COLS if c in df.columns]
             client_ch.insert_df("healthcare.patient_features", df[keep])
-            
+
             total += len(df)
             print(f"  Processed {file_name}: {len(df):,} rows")
 
@@ -265,4 +265,4 @@ with DAG(
     )
     # ── Pipeline ──────────────────────────────────────────────────────────────
     clean_data >> feature_engineering >> load_features >> verify_features
-    verify_features >> trigger_train  
+    verify_features >> trigger_train

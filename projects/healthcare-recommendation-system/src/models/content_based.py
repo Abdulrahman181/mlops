@@ -57,7 +57,7 @@ CH_HOST         = os.environ.get("CLICKHOUSE_HOST",      "clickhouse")
 CH_PORT         = os.environ.get("CLICKHOUSE_HTTP_PORT", "8123")
 CH_DB           = os.environ.get("CLICKHOUSE_DB",        "healthcare")
 CH_USER         = os.environ.get("CLICKHOUSE_USER",      "healthcare_user")
-CH_PASS         = os.environ.get("CLICKHOUSE_PASSWORD",  "ch_secret_2026")
+CH_PASS         = os.environ["CLICKHOUSE_PASSWORD"]
 MODEL_NAME      = "healthcare-content-based-v3"
 EXPERIMENT_NAME = "healthcare-recommendations"
 

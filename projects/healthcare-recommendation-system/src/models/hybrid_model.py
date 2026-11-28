@@ -39,7 +39,7 @@ CH_HOST         = os.environ.get("CLICKHOUSE_HOST", "clickhouse")
 CH_PORT         = os.environ.get("CLICKHOUSE_HTTP_PORT", "8123")
 CH_DB           = os.environ.get("CLICKHOUSE_DB", "healthcare")
 CH_USER         = os.environ.get("CLICKHOUSE_USER", "healthcare_user")
-CH_PASS         = os.environ.get("CLICKHOUSE_PASSWORD", "ch_secret_2026")
+CH_PASS         = os.environ["CLICKHOUSE_PASSWORD"]
 MODEL_NAME      = "healthcare-hybrid-xgboost"
 HDFS_MODEL_URL  = "http://namenode:9870/webhdfs/v1"   # WebHDFS REST — no Hadoop client needed
 HDFS_MODEL_PATH = "/models/hybrid_xgboost/model.joblib"
@@ -379,7 +379,7 @@ def train(dataset, features_df, meds_df, med_prev, sim_matrix):
             "hdfs_model_path",
             HDFS_MODEL_PATH if hdfs_ok else "not_saved"
         )
-        mlflow.log_metric("training_complete", 1)        
+        mlflow.log_metric("training_complete", 1)
 
         print(f"\n{'='*60}")
         print(f"Hybrid XGBoost Model — DONE")

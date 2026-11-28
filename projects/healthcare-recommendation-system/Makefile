@@ -19,7 +19,7 @@ fix-airflow:
 down:
 	docker compose down
 
-restart: down up 
+restart: down up
 
 logs:
 	docker compose logs -f --tail=100
@@ -33,7 +33,7 @@ shell-namenode:
 
 shell-clickhouse:
 	docker exec -it clickhouse clickhouse-client \
-	  --user healthcare_user --password ch_secret_2026 --database healthcare
+	  --user healthcare_user --password ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD} --database healthcare
 
 shell-airflow:
 	docker exec -it airflow-webserver bash
@@ -98,9 +98,9 @@ create-airflow-user:
 	docker exec airflow-webserver airflow users create \
 	  --username admin --firstname Healthcare --lastname Admin \
 	  --role Admin --email admin@healthcare.local \
-	  --password admin_secret_2026 2>/dev/null || echo "User already exists"
+	  --password ${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD} 2>/dev/null || echo "User already exists"
 
-init-everything: init-hdfs init-clickhouse create-airflow-user	
+init-everything: init-hdfs init-clickhouse create-airflow-user
 
 explore:
 	jupyter notebook notebooks/01_data_exploration.ipynb
@@ -112,7 +112,7 @@ verify:
 	@echo ""
 	@echo "=== ClickHouse ==="
 	@docker exec clickhouse wget -qO- \
-	  'http://healthcare_user:ch_secret_2026@localhost:8123/?query=SHOW%20TABLES%20FROM%20healthcare' \
+	  'http://healthcare_user:${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}@localhost:8123/?query=SHOW%20TABLES%20FROM%20healthcare' \
 	  2>/dev/null && echo " OK" || echo " NOT READY"
 	@echo "=== Airflow ==="
 	@curl -sf http://localhost:8081/health | python3 -m json.tool 2>/dev/null || echo " NOT READY"
@@ -151,9 +151,9 @@ run-features:
 
 pipeline-m2:
 	docker exec airflow-webserver airflow dags trigger dag_spark_processing
- 
+
 # ── Milestone 3 — Model training (manual runs on spark-master) ────────────────
- 
+
 run-als:
 	docker exec spark-master /opt/spark/bin/spark-submit \
 	  --master spark://spark-master:7077 \
@@ -161,7 +161,7 @@ run-als:
 	  --executor-memory 2g \
 	  --driver-memory 2g \
 	  /opt/airflow/src/models/collaborative_filtering.py
- 
+
 run-content-based:
 	docker exec spark-master /opt/spark/bin/spark-submit \
 	  --master spark://spark-master:7077 \
@@ -169,7 +169,7 @@ run-content-based:
 	  --executor-memory 2g \
 	  --driver-memory 1g \
 	  /opt/airflow/src/models/content_based.py
- 
+
 run-hybrid:
 	docker exec spark-master /opt/spark/bin/spark-submit \
 	  --master spark://spark-master:7077 \
@@ -177,15 +177,15 @@ run-hybrid:
 	  --executor-memory 2g \
 	  --driver-memory 1g \
 	  /opt/airflow/src/models/hybrid_model.py
- 
+
 run-evaluate:
 	docker exec spark-master /opt/spark/bin/spark-submit \
 	  --master spark://spark-master:7077 \
 	  --deploy-mode client \
 	  /opt/airflow/src/models/evaluate.py
- 
+
 train-all: run-als run-content-based run-hybrid run-evaluate
 	@echo "==> All models trained and evaluated"
- 
+
 pipeline-m3:
 	docker exec airflow-webserver airflow dags trigger dag_train_models

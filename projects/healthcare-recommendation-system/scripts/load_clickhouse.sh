@@ -8,7 +8,7 @@ RAW_DIR="./data/raw"
 load_table() {
   local table="$1"
   local csv_file="$RAW_DIR/$2"
-  
+
   if [ ! -f "$csv_file" ]; then
     echo "  WARN: $csv_file not found, skipping"
     return
@@ -81,7 +81,7 @@ docker exec clickhouse clickhouse-client \
 # CH_PORT="${CH_PORT:-8123}"
 # CH_DB="${CH_DB:-healthcare}"
 # CH_USER="${CH_USER:-healthcare_user}"
-# CH_PASS="${CH_PASS:-ch_secret_2026}"
+# CH_PASS="${CH_PASS:-${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}}"
 
 # # 2. Path resolution
 # # Defaults to local path, but allows Airflow to point to /opt/airflow/data/raw
@@ -90,7 +90,7 @@ docker exec clickhouse clickhouse-client \
 # load_table() {
 #   local table="$1"
 #   local csv_file="$RAW_DIR/$2"
-  
+
 #   if [ ! -f "$csv_file" ]; then
 #     echo "  WARN: $csv_file not found, skipping"
 #     return
@@ -98,7 +98,7 @@ docker exec clickhouse clickhouse-client \
 
 #   echo "  Loading $table from $csv_file..."
 
-#   # THE FINAL FIX: 
+#   # THE FINAL FIX:
 #   # 1. Use --data-binary @- to keep the URL clean.
 #   # 2. Use < "$csv_file" to stream the file into curl's stdin.
 #   # 3. Add the Chunked header to prevent curl from buffering the whole file.
@@ -114,7 +114,7 @@ docker exec clickhouse clickhouse-client \
 #   count=$(curl -s -u "${CH_USER}:${CH_PASS}" \
 #     "http://${CH_HOST}:${CH_PORT}/" \
 #     --data "SELECT count() FROM ${CH_DB}.${table}")
-  
+
 #   echo "  $table: $count rows"
 # }
 
@@ -130,8 +130,8 @@ docker exec clickhouse clickhouse-client \
 # echo "==> Summary:"
 # # 5. Final summary via POST request
 # curl -s -u "${CH_USER}:${CH_PASS}" "http://${CH_HOST}:${CH_PORT}/" \
-#   --data "SELECT table, formatReadableQuantity(sum(rows)) as rows 
-#            FROM system.parts 
-#            WHERE database='${CH_DB}' 
-#            GROUP BY table 
+#   --data "SELECT table, formatReadableQuantity(sum(rows)) as rows
+#            FROM system.parts
+#            WHERE database='${CH_DB}'
+#            GROUP BY table
 #            ORDER BY table"

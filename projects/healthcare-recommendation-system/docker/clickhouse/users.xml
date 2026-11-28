@@ -1,7 +1,7 @@
 <clickhouse>
   <users>
     <healthcare_user>
-      <password>ch_secret_2026</password>
+      <password>${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}</password>
       <networks>
         <ip>::/0</ip>
       </networks>

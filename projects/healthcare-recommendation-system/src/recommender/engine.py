@@ -33,7 +33,7 @@ CH_HOST          = os.environ.get("CLICKHOUSE_HOST",      "clickhouse")
 CH_PORT          = int(os.environ.get("CLICKHOUSE_HTTP_PORT", "8123"))
 CH_DB            = os.environ.get("CLICKHOUSE_DB",         "healthcare")
 CH_USER          = os.environ.get("CLICKHOUSE_USER",        "healthcare_user")
-CH_PASS          = os.environ.get("CLICKHOUSE_PASSWORD",    "ch_secret_2026")
+CH_PASS          = os.environ["CLICKHOUSE_PASSWORD"]
 MLFLOW_URI       = os.environ.get("MLFLOW_TRACKING_URI",   "http://mlflow:5001")
 BEST_MODEL_PATH  = os.environ.get("BEST_MODEL_JSON",
                                   "/app/models/best_model.json")

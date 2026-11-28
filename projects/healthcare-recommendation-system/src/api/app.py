@@ -48,7 +48,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=[origin.strip() for origin in os.environ.get("ALLOWED_ORIGINS", "http://127.0.0.1:8501").split(",") if origin.strip()], supports_credentials=False)
 
 # Pre-load model at startup so first request isn't slow
 try:
@@ -102,7 +102,12 @@ def model_info():
 
 @app.route("/model/reload", methods=["POST"])
 def model_reload():
-    """Hot-reload the model from HDFS without restarting the container."""
+    """Hot-reload the model only with an explicit administrative token."""
+    import hmac
+    expected = os.environ.get("MODEL_RELOAD_TOKEN", "")
+    supplied = request.headers.get("X-Model-Reload-Token", "")
+    if not expected or not hmac.compare_digest(supplied, expected):
+        return _error("model reload is disabled or unauthorized", 403)
     try:
         bundle = load_model(force_reload=True)
         return _ok({
@@ -185,9 +190,9 @@ def get_stored_recommendations(patient_id: str):
                 score, explanation, model_version,
                 toString(created_at) AS created_at
             FROM {CH_DB}.recommendations
-            WHERE patient_id = '{patient_id}'
+            WHERE patient_id = {patient_id:String}
             ORDER BY rank ASC
-        """)
+        """, parameters={"patient_id": patient_id})
 
         if df.empty:
             return _ok({
@@ -278,19 +283,19 @@ def get_patient(patient_id: str):
                 any(description) AS medication_name,
                 toString(max(start_date)) AS last_prescribed
             FROM {CH_DB}.medications
-            WHERE patient_id = '{patient_id}'
+            WHERE patient_id = {patient_id:String}
             GROUP BY code
             ORDER BY last_prescribed DESC
-        """)
+        """, parameters={"patient_id": patient_id})
 
         # Stored recommendations
         rec_df = client.query_df(f"""
             SELECT rank, treatment_code, treatment_name, score
             FROM {CH_DB}.recommendations
-            WHERE patient_id = '{patient_id}'
+            WHERE patient_id = {patient_id:String}
             ORDER BY rank ASC
             LIMIT 10
-        """)
+        """, parameters={"patient_id": patient_id})
 
         return _ok({
             "patient_id":       patient_id,

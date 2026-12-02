@@ -188,7 +188,7 @@ make load-clickhouse     # bulk-inserts raw CSVs into ClickHouse
 
 **Via Airflow (recommended):**
 
-Open [http://localhost:8081](http://localhost:8081), log in as `admin / admin_secret_2026`, enable all 6 dags, and trigger `dag_ingest_to_hdfs`. Each DAG automatically triggers the next.
+Open [http://localhost:8081](http://localhost:8081), log in as `admin / <set via environment>`, enable all 6 dags, and trigger `dag_ingest_to_hdfs`. Each DAG automatically triggers the next.
 
 
 ### 7. Open the interfaces
@@ -734,10 +734,10 @@ All DAGs set `schedule_interval=None` (manual trigger only) and `catchup=False`.
 
 | Service | Username | Password |
 |---|---|---|
-| Airflow | `admin` | `admin_secret_2026` |
-| ClickHouse | `healthcare_user` | `ch_secret_2026` |
-| PostgreSQL | `airflow` | `airflow_secret_2026` |
-| pgAdmin | `admin@healthcare.com` | `pgadmin_secret_2026` |
+| Airflow | `admin` | `<set via environment>` |
+| ClickHouse | `healthcare_user` | `<set via environment>` |
+| PostgreSQL | `airflow` | `<set via environment>` |
+| pgAdmin | `admin@healthcare.com` | `pg<set via environment>` |
 
 ---
 
@@ -751,7 +751,7 @@ All variables are read from `.env` and injected via `env_file` in `docker-compos
 | `CLICKHOUSE_PORT` | `8123` | ClickHouse HTTP connections |
 | `CLICKHOUSE_DB` | `healthcare` | All services |
 | `CLICKHOUSE_USER` | `healthcare_user` | All services |
-| `CLICKHOUSE_PASSWORD` | `ch_secret_2026` | All services |
+| `CLICKHOUSE_PASSWORD` | `<set via environment>` | All services |
 | `HDFS_NAMENODE_HOST` | `namenode` | Airflow DAGs, Spark jobs |
 | `HDFS_NAMENODE_PORT` | `9001` | HDFS RPC connections |
 | `SPARK_MASTER` | `spark://spark-master:7077` | All `spark-submit` calls |
@@ -763,7 +763,7 @@ All variables are read from `.env` and injected via `env_file` in `docker-compos
 | `AIRFLOW__CORE__EXECUTOR` | `LocalExecutor` | Airflow |
 | `AIRFLOW__CORE__DEFAULT_TIMEZONE` | `Africa/Cairo` | Airflow |
 | `_AIRFLOW_WWW_USER_USERNAME` | `admin` | Airflow init container |
-| `_AIRFLOW_WWW_USER_PASSWORD` | `admin_secret_2026` | Airflow init container |
+| `_AIRFLOW_WWW_USER_PASSWORD` | `<set via environment>` | Airflow init container |
 | `_PIP_ADDITIONAL_REQUIREMENTS` | `clickhouse-connect>=0.7.0 pandas>=2.0.0 hdfs` | Airflow worker pip install |
 
 > `.env` is listed in `.gitignore` and must never be committed to version control.

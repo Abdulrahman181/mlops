@@ -16,3 +16,5 @@ dist/
 build/
 .pytest_cache/
 *.ipynb_checkpoints/
+.env.*
+!.env.example

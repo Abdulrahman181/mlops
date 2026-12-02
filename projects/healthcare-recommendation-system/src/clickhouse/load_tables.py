@@ -17,7 +17,7 @@ Environment variables (all read via src/utils/config.py)
   CLICKHOUSE_HOST      default: clickhouse
   CLICKHOUSE_PORT      default: 8123   (HTTP interface)
   CLICKHOUSE_USER      default: healthcare_user
-  CLICKHOUSE_PASSWORD  default: ch_secret_2026
+  CLICKHOUSE_PASSWORD  default: os.environ["CLICKHOUSE_PASSWORD"]
   CLICKHOUSE_DATABASE  default: healthcare
   DATA_DIR             default: /opt/airflow/data/raw
 """

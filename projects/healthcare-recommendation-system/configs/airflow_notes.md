@@ -8,7 +8,7 @@ Key settings:
 - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN → points to postgres:5432/airflow
 - AIRFLOW__CORE__FERNET_KEY → rotate before production
 - Webserver at localhost:8081 (host port; container is 8080)
-- Admin credentials: admin / admin_secret_2026
+- Admin credentials: admin / <set via environment>
 
 ## ClickHouse connection in Airflow DAGs
 
@@ -16,7 +16,7 @@ Instead of SSHOperator → Beeline (old Hive approach), DAGs use:
 - clickhouse-connect Python SDK via PythonOperator
 - Or direct HTTP calls via BashOperator:
     curl -s "http://clickhouse:8123/?query=SELECT+count()+FROM+healthcare.patients" \
-         -u healthcare_user:ch_secret_2026
+         -u healthcare_user:<set via environment>
 
 ## DAG → ClickHouse pattern
 ```python

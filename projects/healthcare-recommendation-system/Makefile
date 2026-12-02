@@ -33,7 +33,7 @@ shell-namenode:
 
 shell-clickhouse:
 	docker exec -it clickhouse clickhouse-client \
-	  --user healthcare_user --password ch_secret_2026 --database healthcare
+	  --user healthcare_user --password ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD} --database healthcare
 
 shell-airflow:
 	docker exec -it airflow-webserver bash
@@ -98,7 +98,7 @@ create-airflow-user:
 	docker exec airflow-webserver airflow users create \
 	  --username admin --firstname Healthcare --lastname Admin \
 	  --role Admin --email admin@healthcare.local \
-	  --password admin_secret_2026 2>/dev/null || echo "User already exists"
+	  --password ${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD} 2>/dev/null || echo "User already exists"
 
 init-everything: init-hdfs init-clickhouse create-airflow-user	
 
@@ -112,7 +112,7 @@ verify:
 	@echo ""
 	@echo "=== ClickHouse ==="
 	@docker exec clickhouse wget -qO- \
-	  'http://healthcare_user:ch_secret_2026@localhost:8123/?query=SHOW%20TABLES%20FROM%20healthcare' \
+	  'http://healthcare_user:${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD}@localhost:8123/?query=SHOW%20TABLES%20FROM%20healthcare' \
 	  2>/dev/null && echo " OK" || echo " NOT READY"
 	@echo "=== Airflow ==="
 	@curl -sf http://localhost:8081/health | python3 -m json.tool 2>/dev/null || echo " NOT READY"

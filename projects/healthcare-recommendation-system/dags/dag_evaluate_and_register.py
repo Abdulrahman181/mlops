@@ -62,7 +62,7 @@ def _submit_spark_job(script_path: str, app_name: str,
             "CLICKHOUSE_HTTP_PORT": "8123",
             "CLICKHOUSE_DB":        "healthcare",
             "CLICKHOUSE_USER":      "healthcare_user",
-            "CLICKHOUSE_PASSWORD":  "ch_secret_2026",
+            "CLICKHOUSE_PASSWORD":  os.environ["CLICKHOUSE_PASSWORD"],
         },
         "sparkProperties": {
             "spark.master":                     SPARK_MASTER_URL,

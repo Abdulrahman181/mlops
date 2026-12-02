@@ -12,6 +12,7 @@ Task chain:
 """
 
 from __future__ import annotations
+import os
 
 import json
 from datetime import datetime, timedelta
@@ -38,7 +39,7 @@ CH_HOST  = "clickhouse"
 CH_PORT  = "8123"
 CH_DB    = "healthcare"
 CH_USER  = "healthcare_user"
-CH_PASS  = "ch_secret_2026"
+CH_PASS  = os.environ["CLICKHOUSE_PASSWORD"]
 HDFS_URL = 'http://namenode:9870'
 HDFS_PATH = "/data/features/patient_features"
 

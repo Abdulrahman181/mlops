@@ -44,7 +44,7 @@ CH_DB           = "healthcare"
 CH_HOST         = "clickhouse"
 CH_PORT         = "8123"
 CH_USER         = "healthcare_user"
-CH_PASS         = "ch_secret_2026"
+CH_PASS         = os.environ["CLICKHOUSE_PASSWORD"]
 
 
 # ── Task 1 — verify artifacts ─────────────────────────────────────────────────

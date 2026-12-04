@@ -81,7 +81,7 @@ docker exec clickhouse clickhouse-client \
 # CH_PORT="${CH_PORT:-8123}"
 # CH_DB="${CH_DB:-healthcare}"
 # CH_USER="${CH_USER:-healthcare_user}"
-# CH_PASS="${CH_PASS:-ch_secret_2026}"
+# CH_PASS="${CH_PASS:-$${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD}}"
 
 # # 2. Path resolution
 # # Defaults to local path, but allows Airflow to point to /opt/airflow/data/raw

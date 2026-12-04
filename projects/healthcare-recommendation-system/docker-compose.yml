@@ -5,9 +5,9 @@ x-airflow-common: &airflow-common
   environment:
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__CORE__DEFAULT_TIMEZONE: "Africa/Cairo"
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/airflow
-    AIRFLOW__CORE__FERNET_KEY: 46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdW0M=
-    AIRFLOW__WEBSERVER__SECRET_KEY: healthcare_webserver_secret_2026
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY}
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY}
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
     AIRFLOW_HOME: /opt/airflow
@@ -17,13 +17,13 @@ x-airflow-common: &airflow-common
     CLICKHOUSE_PORT: "8123"
     CLICKHOUSE_DB: healthcare
     CLICKHOUSE_USER: healthcare_user
-    CLICKHOUSE_PASSWORD: ch_secret_2026
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
     HDFS_NAMENODE_HOST: namenode
     HDFS_NAMENODE_PORT: "9001"
     MLFLOW_TRACKING_URI: http://mlflow:5001
     _AIRFLOW_WWW_USER_CREATE: "true"
     _AIRFLOW_WWW_USER_USERNAME: admin
-    _AIRFLOW_WWW_USER_PASSWORD: admin_secret_2026
+    _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD}
     _AIRFLOW_WWW_USER_FIRSTNAME: Healthcare
     _AIRFLOW_WWW_USER_LASTNAME: Admin
     _AIRFLOW_WWW_USER_EMAIL: admin@healthcare.local
@@ -61,7 +61,7 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow_secret_2026
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: airflow
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -83,7 +83,7 @@ services:
     container_name: pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@healthcare.com
-      PGADMIN_DEFAULT_PASSWORD: pgadmin_secret_2026
+      PGADMIN_DEFAULT_PASSWORD: pg${_AIRFLOW_WWW_USER_PASSWORD}
     ports:
       - "5055:80"
     depends_on:
@@ -268,9 +268,9 @@ services:
     env_file: .env
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/airflow
-      AIRFLOW__CORE__FERNET_KEY: 46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdW0M=
-      AIRFLOW__WEBSERVER__SECRET_KEY: healthcare_webserver_secret_2026
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY}
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW_HOME: /opt/airflow
     volumes:
@@ -325,7 +325,7 @@ services:
       dockerfile: Dockerfile
     container_name: mlflow
     environment:
-      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://airflow:airflow_secret_2026@postgres:5432/mlflow
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres:5432/mlflow
       MLFLOW_ARTIFACT_ROOT: /mlflow/artifacts
     volumes:
       - mlflow_artifacts:/mlflow/artifacts
@@ -351,7 +351,7 @@ services:
       - CLICKHOUSE_HTTP_PORT=8123
       - CLICKHOUSE_DB=healthcare
       - CLICKHOUSE_USER=healthcare_user
-      - CLICKHOUSE_PASSWORD=ch_secret_2026
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
       - MLFLOW_TRACKING_URI=http://mlflow:5001
       - FLASK_ENV=development
       - NAMENODE_HOST=namenode

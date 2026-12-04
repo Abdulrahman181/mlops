@@ -7,4 +7,4 @@ docker exec airflow-webserver airflow users create \
   --lastname Admin \
   --role Admin \
   --email admin@healthcare.local \
-  --password admin_secret_2026 2>/dev/null || echo "User already exists"
+  --password ${_AIRFLOW_WWW_USER_PASSWORD:?Set _AIRFLOW_WWW_USER_PASSWORD} 2>/dev/null || echo "User already exists"

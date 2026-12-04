@@ -12,6 +12,8 @@ Airflow container memory via pandas, which causes the task to hang.
 
 from __future__ import annotations
 
+import os
+
 from datetime import datetime, timedelta
 
 from airflow import DAG
@@ -43,7 +45,7 @@ CH_HOST = "clickhouse"
 CH_PORT = "8123"          # native TCP — faster than HTTP for bulk inserts
 CH_DB   = "healthcare"
 CH_USER = "healthcare_user"
-CH_PASS = "ch_secret_2026"
+CH_PASS = os.environ.get("CLICKHOUSE_PASSWORD", "")
 
 # Raw data dir inside Airflow container (volume-mounted from host ./data/raw)
 RAW_DIR = "/opt/airflow/data/raw"
@@ -90,7 +92,7 @@ with DAG(
         'CH_HOST': 'clickhouse',              # Service name in docker-compose
         'RAW_DIR': '/opt/airflow/data/raw',    # Path inside Airflow container
         'CH_USER': 'healthcare_user',
-        'CH_PASS': 'ch_secret_2026',
+        'CH_PASS': 'os.environ.get("CLICKHOUSE_PASSWORD", "")',
         'CH_DB':   'healthcare'
     },
     execution_timeout=timedelta(minutes=60),

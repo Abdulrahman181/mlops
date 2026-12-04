@@ -26,13 +26,13 @@ def get_client() -> Client:
         CLICKHOUSE_HOST       clickhouse
         CLICKHOUSE_PORT       8123          ← HTTP interface (not 9000/9900)
         CLICKHOUSE_USER       healthcare_user
-        CLICKHOUSE_PASSWORD   ch_secret_2026
+        CLICKHOUSE_PASSWORD   os.environ.get("CLICKHOUSE_PASSWORD", "")
         CLICKHOUSE_DATABASE   healthcare
     """
     host = os.environ.get("CLICKHOUSE_HOST", "clickhouse")
     port = int(os.environ.get("CLICKHOUSE_PORT", "8123"))
     user = os.environ.get("CLICKHOUSE_USER", "healthcare_user")
-    password = os.environ.get("CLICKHOUSE_PASSWORD", "ch_secret_2026")
+    password = os.environ.get("CLICKHOUSE_PASSWORD", "")
     database = os.environ.get("CLICKHOUSE_DATABASE", "healthcare")
 
     return clickhouse_connect.get_client(

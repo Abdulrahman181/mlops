@@ -143,13 +143,34 @@ def build_ground_truth(test_df):
     )
 
 
-def build_predictions(model, train_df, k=TOP_K):
-    """Generate top-k recommendations after removing items seen in training."""
+def _candidate_count_for_backfill(k: int, max_seen_items: int, n_items: int) -> int:
+    """Return enough ALS candidates to backfill seen items, bounded by the catalog."""
     if k < 1:
         raise ValueError("k must be positive")
-    recommendations = model.recommendForAllUsers(k).select("patient_idx", "recommendations")
+    if max_seen_items < 0 or n_items < 1:
+        raise ValueError("max_seen_items must be non-negative and n_items must be positive")
+    return min(n_items, k + max_seen_items)
+
+
+def build_predictions(model, train_df, k=TOP_K):
+    """Generate k unseen recommendations when the catalog has enough items.
+
+    ALS returns only its requested top candidates. Requesting exactly ``k`` and
+    filtering seen items afterwards can silently shorten the ranking. We
+    therefore request ``k + max_seen_items`` candidates (bounded by the item
+    catalog), then filter and slice. A shorter result is possible only when a
+    patient has fewer than k unseen catalog items or ALS has no valid candidate.
+    """
+    if k < 1:
+        raise ValueError("k must be positive")
     seen = train_df.groupBy("patient_idx").agg(
         F.collect_set("med_idx").alias("seen_items")
+    )
+    max_seen_items = seen.select(F.max(F.size("seen_items"))).first()[0] or 0
+    n_items = train_df.select("med_idx").distinct().count()
+    candidate_k = _candidate_count_for_backfill(k, max_seen_items, n_items)
+    recommendations = model.recommendForAllUsers(candidate_k).select(
+        "patient_idx", "recommendations"
     )
     return (
         recommendations.join(seen, on="patient_idx", how="left")

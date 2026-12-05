@@ -45,7 +45,6 @@ CH_HOST = "clickhouse"
 CH_PORT = "8123"          # native TCP — faster than HTTP for bulk inserts
 CH_DB   = "healthcare"
 CH_USER = "healthcare_user"
-CH_PASS = os.environ.get("CLICKHOUSE_PASSWORD", "")
 
 # Raw data dir inside Airflow container (volume-mounted from host ./data/raw)
 RAW_DIR = "/opt/airflow/data/raw"
@@ -69,7 +68,7 @@ with DAG(
             for TABLE in patients conditions medications observations encounters procedures; do
                 echo "  Truncating healthcare.$TABLE ..."
                 # Use --data to send a POST request
-                curl -s -u "{user}:{passwd}" \
+                curl -s -u "${{CLICKHOUSE_USER}}:${{CLICKHOUSE_PASSWORD}}" \
                      "http://{host}:8123/" \
                      --data "TRUNCATE TABLE IF EXISTS {db}.$TABLE" \
                      --fail
@@ -79,8 +78,11 @@ with DAG(
             host=CH_HOST,
             db=CH_DB,
             user=CH_USER,
-            passwd=CH_PASS,
         ),
+        env={
+            "CLICKHOUSE_USER": CH_USER,
+            "CLICKHOUSE_PASSWORD": os.environ.get("CLICKHOUSE_PASSWORD", ""),
+        },
     )
 
     # ── Task 2 — stream CSVs into ClickHouse ─────────────────────────────────
@@ -89,11 +91,14 @@ with DAG(
     # Add the space at the end to avoid the TemplateNotFound error
     bash_command="python3 /opt/airflow/src/clickhouse/load_tables.py ",
     env={
-        'CH_HOST': 'clickhouse',              # Service name in docker-compose
-        'RAW_DIR': '/opt/airflow/data/raw',    # Path inside Airflow container
-        'CH_USER': 'healthcare_user',
-        'CH_PASS': 'os.environ.get("CLICKHOUSE_PASSWORD", "")',
-        'CH_DB':   'healthcare'
+        # These names are consumed by src/utils/config.py and load_tables.py.
+        # The password is inherited from the Airflow container environment;
+        # do not embed a Python expression or a plaintext secret in the DAG.
+        'CLICKHOUSE_HOST': 'clickhouse',
+        'DATA_DIR': '/opt/airflow/data/raw',
+        'CLICKHOUSE_USER': 'healthcare_user',
+        'CLICKHOUSE_PASSWORD': os.environ.get('CLICKHOUSE_PASSWORD', ''),
+        'CLICKHOUSE_DATABASE': 'healthcare',
     },
     execution_timeout=timedelta(minutes=60),
 )

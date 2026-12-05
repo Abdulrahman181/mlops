@@ -99,6 +99,8 @@ services:
     container_name: clickhouse
     environment:
       CLICKHOUSE_DB: healthcare
+      CLICKHOUSE_USER: healthcare_user
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
     volumes:
       - ./data/clickhouse:/var/lib/clickhouse
       - ./docker/clickhouse/config.xml:/etc/clickhouse-server/config.d/custom.xml:ro

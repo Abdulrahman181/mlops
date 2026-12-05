@@ -7,8 +7,7 @@ experiment to MLflow. Produces a ranked comparison table.
 
 Reuses all infrastructure from collaborative_filtering.py:
   load_interaction_matrix, split_interactions,
-  build_ground_truth, build_predictions, compute_ranking_metrics,
-  _recall_at_k, evaluate
+  build_ground_truth, build_predictions, _recall_at_k
 
 Run via spark-submit from spark-master:
     docker exec spark-master /opt/spark/bin/spark-submit \\
@@ -51,7 +50,6 @@ from collaborative_filtering import (
     split_interactions,
     build_ground_truth,
     build_predictions,
-    compute_ranking_metrics,
     _recall_at_k,
 )
 

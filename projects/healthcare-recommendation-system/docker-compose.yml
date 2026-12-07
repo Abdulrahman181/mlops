@@ -93,7 +93,6 @@ services:
     restart: unless-stopped
 
   # ── ClickHouse ──────────────────────────────────────────────────────────────
-  # Healthcheck uses wget (built-in) — clickhouse-client is NOT in PATH by default
   clickhouse:
     image: clickhouse/clickhouse-server:24.3
     container_name: clickhouse
@@ -115,7 +114,12 @@ services:
         soft: 262144
         hard: 262144
     healthcheck:
-      test: ["CMD-SHELL", "/usr/bin/clickhouse-client --query 'SELECT 1' > /dev/null 2>&1"]
+      # Leave expansion to the container shell, not Compose.
+      test:
+        - CMD-SHELL
+        - >-
+          /usr/bin/clickhouse-client --user "$${CLICKHOUSE_USER}"
+          --password "$${CLICKHOUSE_PASSWORD}" --query 'SELECT 1' > /dev/null 2>&1
       interval: 15s
       timeout: 10s
       retries: 10
@@ -142,7 +146,7 @@ services:
       - mlflow_artifacts:/mlflow/artifacts
     ports:
       - "9870:9870"
-      - "9001:9001"
+      - "9001:9000"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9870"]
       interval: 30s
@@ -176,7 +180,6 @@ services:
       - "8088:8088"
     depends_on:
       - namenode
-      - datanode
 
   # ── YARN NodeManager ────────────────────────────────────────────────────────
   nodemanager:
@@ -185,10 +188,7 @@ services:
     <<: *hadoop-common
     environment:
       SERVICE_PRECONDITION: "namenode:9001 namenode:9870 datanode:9864 resourcemanager:8088"
-    ports:
-      - "8042:8042"
-    depends_on:
-      - resourcemanager
+    restart: unless-stopped
 
   # ── Spark History Server ────────────────────────────────────────────────────
   historyserver:
@@ -241,8 +241,8 @@ services:
     user: root
     environment:
       - SPARK_NO_DAEMONIZE=true
-      - SPARK_WORKER_MEMORY=4g
-      - SPARK_WORKER_CORES=4
+      - SPARK_MASTER_HOST=spark-master
+      - SPARK_MASTER_PORT=7077
       - SPARK_WORKER_WEBUI_PORT=8081
       - SPARK_REST_URL=http://spark-master:6066/v1/submissions
     entrypoint: ["/opt/spark/sbin/start-worker.sh", "spark://spark-master:7077"]
@@ -270,6 +270,7 @@ services:
     env_file: .env
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: "Africa/Cairo"
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY}
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY}

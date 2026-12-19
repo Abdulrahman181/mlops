@@ -13,19 +13,16 @@ Run via spark-submit from spark-master:
 """
 
 import os
-import sys
+
 import mlflow
 import mlflow.spark
 import numpy as np
-import pandas as pd
-
-from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
-from pyspark.sql.types import IntegerType
-from pyspark.ml.recommendation import ALS
+from pyspark.ml import Pipeline
 from pyspark.ml.evaluation import RegressionEvaluator
 from pyspark.ml.feature import StringIndexer
-from pyspark.ml import Pipeline
+from pyspark.ml.recommendation import ALS
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 # ── Config ────────────────────────────────────────────────────────────────────
 SPARK_MASTER      = os.environ.get("SPARK_MASTER", "spark://spark-master:7077")
@@ -255,7 +252,7 @@ def train(spark, interactions_df, pipeline_model):
         )
 
         mlflow.log_metric("training_complete", 1)
-        print(f"==> Collaborative filtering training complete.")
+        print("==> Collaborative filtering training complete.")
         print(f"    RMSE: {rmse:.4f}")
         print(f"    Run ID: {run_id}")
 
@@ -273,7 +270,7 @@ def main():
     run_id, rmse = train(spark, interactions_df, pipeline_model)
 
     print(f"\n{'='*60}")
-    print(f"Collaborative Filtering — DONE")
+    print("Collaborative Filtering — DONE")
     print(f"  RMSE:   {rmse:.4f}")
     print(f"  Run ID: {run_id}")
     print(f"{'='*60}\n")

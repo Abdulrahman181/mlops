@@ -21,7 +21,7 @@ import json
 import os
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
@@ -70,7 +70,7 @@ def _verify_model_artifacts(**ctx):
     if missing:
         raise ValueError(f"best_model.json missing keys: {missing}")
 
-    print(f"==> best_model.json:")
+    print("==> best_model.json:")
     for k, v in best.items():
         print(f"    {k}: {v}")
 
@@ -158,7 +158,7 @@ def _smoke_test(**ctx):
     with urllib.request.urlopen(f"{API_BASE}/health", timeout=15) as resp:
         health = json.loads(resp.read())
     assert health.get("status") == "ok", f"Health check failed: {health}"
-    print(f"==> /health: OK")
+    print("==> /health: OK")
 
     # Pick a real patient
     client = get_client()
@@ -254,8 +254,8 @@ def _verify_clickhouse_recommendations(**ctx):
 
     print("\n==> Milestone 4 deployment complete ✓")
     print(f"    Flask API:       {API_BASE}")
-    print(f"    Streamlit UI:    http://app:8501")
-    print(f"    MLflow:          http://mlflow:5001")
+    print("    Streamlit UI:    http://app:8501")
+    print("    MLflow:          http://mlflow:5001")
 
 
 # ── DAG ───────────────────────────────────────────────────────────────────────

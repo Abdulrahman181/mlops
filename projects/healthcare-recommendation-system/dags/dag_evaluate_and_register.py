@@ -16,7 +16,7 @@ import json
 import os
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
@@ -154,7 +154,7 @@ def _verify_production_model(**ctx):
     version       = result["version"]
     score         = result["score"]
 
-    print(f"==> Best model result from evaluate.py:")
+    print("==> Best model result from evaluate.py:")
     print(f"    Model:    {best_model}")
     print(f"    Registry: {registry_name}")
     print(f"    Version:  {version}")

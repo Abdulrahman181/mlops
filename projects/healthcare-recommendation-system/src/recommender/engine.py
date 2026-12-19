@@ -16,8 +16,6 @@ import json
 import logging
 import os
 import threading
-from functools import lru_cache
-from typing import Optional
 
 import joblib
 import numpy as np
@@ -124,7 +122,7 @@ def load_model(force_reload: bool = False) -> dict:
 
 # ── Patient feature retrieval ─────────────────────────────────────────────────
 
-def get_patient_features(patient_id: str) -> Optional[dict]:
+def get_patient_features(patient_id: str) -> dict | None:
     """
     Fetch scalar features for a single patient from ClickHouse.
     Returns None if patient_id not found.

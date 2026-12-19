@@ -17,9 +17,9 @@ Run via spark-submit from spark-master (no Spark needed — pure Python):
         /opt/airflow/src/models/evaluate.py
 """
 
-import os
-import sys
 import json
+import os
+
 import mlflow
 from mlflow.tracking import MlflowClient
 
@@ -143,7 +143,7 @@ def main():
     client = MlflowClient(tracking_uri=MLFLOW_URI)
 
     print(f"\n{'='*60}")
-    print(f"Model Evaluation & Registration")
+    print("Model Evaluation & Registration")
     print(f"Experiment: {EXPERIMENT_NAME}")
     print(f"{'='*60}\n")
 
@@ -219,11 +219,11 @@ def main():
             mlflow.log_artifact(report_path)
 
     print(f"\n{'='*60}")
-    print(f"Evaluation complete.")
+    print("Evaluation complete.")
     print(f"  Best model:    {best_key}")
     print(f"  Registry name: {MODEL_REGISTRY[best_key]}")
     print(f"  Version:       {version}")
-    print(f"  Stage:         Production")
+    print("  Stage:         Production")
     print(f"{'='*60}\n")
 
     # Write result to a file for the DAG to read

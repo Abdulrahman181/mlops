@@ -7,13 +7,13 @@ HDFS strategy mirrors the Makefile load-hdfs target exactly:
 
 Triggers dag_ingest_clickhouse on success.
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-from airflow.utils.dates import days_ago
 from airflow.operators.python import PythonOperator
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
+from airflow.utils.dates import days_ago
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 # These paths are from the Airflow container's perspective (volume-mounted).
@@ -45,7 +45,6 @@ def validate_csvs():
     Raises on the first missing or empty file so the DAG fails fast
     before touching HDFS.
     """
-    import os
     import sys
 
     sys.path.insert(0, "/opt/airflow/src")
@@ -90,7 +89,10 @@ with DAG(
     #   from inside Airflow we use -put -f directly (same result,
     #   no temp copy needed because the volume is already mounted).
     def _put_to_hdfs():
-        import os, requests, logging
+        import logging
+        import os
+
+        import requests
 
         namenode = "http://namenode:9870/webhdfs/v1"
         raw_dir  = RAW_DATA_DIR
@@ -133,7 +135,9 @@ with DAG(
 
     # Task 4 — verify row counts in HDFS
     def _verify_hdfs():
-        import requests, logging
+        import logging
+
+        import requests
 
         namenode = "http://namenode:9870/webhdfs/v1"
 

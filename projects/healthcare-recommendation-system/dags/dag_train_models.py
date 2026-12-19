@@ -13,12 +13,11 @@ Task chain:
 
 from __future__ import annotations
 
-import os
-
 import json
+import os
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator

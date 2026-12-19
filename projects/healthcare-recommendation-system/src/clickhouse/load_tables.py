@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Iterator
+from collections.abc import Iterator
 
 import pandas as pd
 
@@ -209,6 +209,7 @@ def _get_schema_columns(client, database: str, table: str) -> list[str]:
 
 def _coerce_temporals(chunk: pd.DataFrame, table: str) -> pd.DataFrame:
     import datetime
+
     import pandas as pd
     
     # Ensure these are simple naive objects

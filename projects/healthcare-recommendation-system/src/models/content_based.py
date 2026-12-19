@@ -42,7 +42,6 @@ import json
 import os
 import tempfile
 from itertools import product as iter_product
-from typing import Dict, List, Optional, Set, Tuple
 
 import mlflow
 import numpy as np
@@ -126,7 +125,7 @@ def load_features(client) -> pd.DataFrame:
     return df
 
 
-def load_medication_history(client, patient_ids: Set[str]) -> pd.DataFrame:
+def load_medication_history(client, patient_ids: set[str]) -> pd.DataFrame:
     print("==> Loading medication history from ClickHouse...")
     df = client.query_df("""
         SELECT
@@ -222,7 +221,7 @@ def build_similarity_matrix(
 def build_cohort_idf(
     features_df: pd.DataFrame,
     med_history_df: pd.DataFrame,
-) -> Dict[str, Dict[str, float]]:
+) -> dict[str, dict[str, float]]:
     """
     Compute per-condition-group IDF for each medication.
 
@@ -256,7 +255,7 @@ def build_cohort_idf(
     med_history_df["_ckey"] = med_history_df["patient_id"].map(pid_to_ckey)
     med_history_df = med_history_df.dropna(subset=["_ckey"])
 
-    cohort_idf: Dict[str, Dict[str, float]] = {}
+    cohort_idf: dict[str, dict[str, float]] = {}
 
     for ckey, grp in med_history_df.groupby("_ckey"):
         cohort_size = grp["patient_id"].nunique()
@@ -281,7 +280,7 @@ def build_cohort_idf(
 
 # ── Score calibration helpers ─────────────────────────────────────────────────
 
-def _minmax_scale(scores: Dict[str, float]) -> Dict[str, float]:
+def _minmax_scale(scores: dict[str, float]) -> dict[str, float]:
     """Scale scores to [0, 1] via min-max normalisation."""
     if not scores:
         return scores
@@ -292,7 +291,7 @@ def _minmax_scale(scores: Dict[str, float]) -> Dict[str, float]:
     return {m: (s - lo) / (hi - lo) for m, s in scores.items()}
 
 
-def _sigmoid_sharpen(scores: Dict[str, float], gain: float = 6.0) -> Dict[str, float]:
+def _sigmoid_sharpen(scores: dict[str, float], gain: float = 6.0) -> dict[str, float]:
     """
     Push scores away from 0.5 using a centred sigmoid.
 
@@ -305,11 +304,11 @@ def _sigmoid_sharpen(scores: Dict[str, float], gain: float = 6.0) -> Dict[str, f
 
 
 def _blend_with_baseline(
-    scores: Dict[str, float],
-    all_candidate_meds: List[str],
-    global_freq: Dict[str, int],
+    scores: dict[str, float],
+    all_candidate_meds: list[str],
+    global_freq: dict[str, int],
     alpha: float = BASELINE_BLEND,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Blend calibrated scores with a global popularity baseline.
 
@@ -327,7 +326,7 @@ def _blend_with_baseline(
     max_freq = max(global_freq.values()) if global_freq else 1
     pop = {m: global_freq.get(m, 0) / max_freq for m in all_candidate_meds}
 
-    blended: Dict[str, float] = {}
+    blended: dict[str, float] = {}
     for m in all_candidate_meds:
         raw   = scores.get(m, 0.0)
         blended[m] = (1.0 - alpha) * raw + alpha * pop[m]
@@ -338,10 +337,10 @@ def _blend_with_baseline(
 # ── Evaluation metrics ────────────────────────────────────────────────────────
 
 def _auc_roc_for_patient(
-    all_candidate_meds: List[str],
-    candidate_scores: Dict[str, float],
-    hidden_meds: Set[str],
-) -> Optional[float]:
+    all_candidate_meds: list[str],
+    candidate_scores: dict[str, float],
+    hidden_meds: set[str],
+) -> float | None:
     """
     Compute ROC-AUC for a single patient.
 
@@ -373,10 +372,10 @@ def _auc_roc_for_patient(
 
 
 def _auc_pr_for_patient(
-    all_candidate_meds: List[str],
-    candidate_scores: Dict[str, float],
-    hidden_meds: Set[str],
-) -> Optional[float]:
+    all_candidate_meds: list[str],
+    candidate_scores: dict[str, float],
+    hidden_meds: set[str],
+) -> float | None:
     """
     Compute Precision-Recall AUC (area under the PR curve) per patient.
 
@@ -415,25 +414,25 @@ def _auc_pr_for_patient(
         return None
 
 
-def precision_at_k(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def precision_at_k(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     if not actual:
         return 0.0
     return len(set(recommended[:k]) & actual) / k
 
 
-def recall_at_k(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def recall_at_k(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     if not actual:
         return 0.0
     return len(set(recommended[:k]) & actual) / len(actual)
 
 
-def f1_at_k(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def f1_at_k(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     p = precision_at_k(recommended, actual, k)
     r = recall_at_k(recommended, actual, k)
     return 2.0 * p * r / (p + r) if (p + r) > 0 else 0.0
 
 
-def ndcg_at_k(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def ndcg_at_k(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     if not actual:
         return 0.0
     dcg  = sum(1.0 / np.log2(i + 2)
@@ -443,14 +442,14 @@ def ndcg_at_k(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float
     return dcg / idcg if idcg > 0 else 0.0
 
 
-def reciprocal_rank(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def reciprocal_rank(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     for i, m in enumerate(recommended[:k]):
         if m in actual:
             return 1.0 / (i + 1)
     return 0.0
 
 
-def average_precision(recommended: List[str], actual: Set[str], k: int = TOP_K) -> float:
+def average_precision(recommended: list[str], actual: set[str], k: int = TOP_K) -> float:
     if not actual:
         return 0.0
     hits, running_p = 0, 0.0
@@ -464,10 +463,10 @@ def average_precision(recommended: List[str], actual: Set[str], k: int = TOP_K) 
 # ── Core recommendation logic ─────────────────────────────────────────────────
 
 def _global_popularity_fallback(
-    global_freq: Dict[str, int],
-    known_meds: Set[str],
+    global_freq: dict[str, int],
+    known_meds: set[str],
     top_k: int,
-) -> Tuple[List[str], Dict[str, float]]:
+) -> tuple[list[str], dict[str, float]]:
     """Returns (ranked list, score dict) for cold-start patients."""
     max_freq = max(global_freq.values()) if global_freq else 1
     scored   = {
@@ -481,18 +480,18 @@ def _global_popularity_fallback(
 
 def _score_candidates(
     idx: int,
-    known_meds: Set[str],
+    known_meds: set[str],
     all_pids: np.ndarray,
     sim_row: np.ndarray,
-    meds_by_patient: Dict[str, List[str]],
-    global_freq: Dict[str, int],
-    cohort_idf: Dict[str, Dict[str, float]],
+    meds_by_patient: dict[str, list[str]],
+    global_freq: dict[str, int],
+    cohort_idf: dict[str, dict[str, float]],
     patient_ckey: str,
     sim_threshold: float  = SIM_THRESHOLD,
     n_similar: int        = N_SIMILAR,
     recency_decay: float  = RECENCY_DECAY,
     conf_exp: float       = CONF_EXP,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Score ALL candidate (unseen) medications for a patient.
 
@@ -543,7 +542,7 @@ def _score_candidates(
     # Get IDF lookup for this patient's cohort
     idf_lookup = cohort_idf.get(patient_ckey, cohort_idf.get("__global__", {}))
 
-    candidate_scores: Dict[str, float] = {}
+    candidate_scores: dict[str, float] = {}
 
     for n_idx in neighbour_idxs:
         sim_w          = float(sim_scores[n_idx])
@@ -551,7 +550,7 @@ def _score_candidates(
         neighbour_pid  = all_pids[n_idx]
         neighbour_meds = meds_by_patient.get(neighbour_pid, [])
 
-        tf_counter: Dict[str, int] = {}
+        tf_counter: dict[str, int] = {}
         for med in neighbour_meds:
             tf_counter[med] = tf_counter.get(med, 0) + 1
 
@@ -572,19 +571,19 @@ def _score_candidates(
 
 def _recommend_for_patient(
     idx: int,
-    known_meds: Set[str],
+    known_meds: set[str],
     all_pids: np.ndarray,
     sim_row: np.ndarray,
-    meds_by_patient: Dict[str, List[str]],
-    global_freq: Dict[str, int],
-    cohort_idf: Dict[str, Dict[str, float]],
+    meds_by_patient: dict[str, list[str]],
+    global_freq: dict[str, int],
+    cohort_idf: dict[str, dict[str, float]],
     patient_ckey: str,
     top_k: int             = TOP_K,
     sim_threshold: float   = SIM_THRESHOLD,
     n_similar: int         = N_SIMILAR,
     score_threshold: float = SCORE_THRESHOLD,
     recency_decay: float   = RECENCY_DECAY,
-) -> Tuple[List[str], Dict[str, float]]:
+) -> tuple[list[str], dict[str, float]]:
     """
     Full recommendation pipeline for a single patient.
 
@@ -651,15 +650,15 @@ def evaluate_model(
     features_df: pd.DataFrame,
     sim_matrix: np.ndarray,
     med_history_df: pd.DataFrame,
-    patient_index: Dict[str, int],
-    cohort_idf: Dict[str, Dict[str, float]],
-    pid_to_ckey: Dict[str, str],
+    patient_index: dict[str, int],
+    cohort_idf: dict[str, dict[str, float]],
+    pid_to_ckey: dict[str, str],
     n_holdout: int         = N_HOLDOUT,
     sim_threshold: float   = SIM_THRESHOLD,
     n_similar: int         = N_SIMILAR,
     score_threshold: float = SCORE_THRESHOLD,
     recency_decay: float   = RECENCY_DECAY,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Leave-last-N-out evaluation computing:
       • mean_auc_roc  — macro-averaged ROC-AUC across test patients (primary)
@@ -674,12 +673,12 @@ def evaluate_model(
     """
     all_pids = features_df["patient_id"].values
 
-    meds_by_patient: Dict[str, List[str]] = {
+    meds_by_patient: dict[str, list[str]] = {
         pid: grp.sort_values("start_date")["medication_code"].tolist()
         for pid, grp in med_history_df.groupby("patient_id")
     }
 
-    global_freq: Dict[str, int] = (
+    global_freq: dict[str, int] = (
         med_history_df["medication_code"].value_counts().to_dict()
     )
     all_meds_universe = list(global_freq.keys())
@@ -795,10 +794,10 @@ def run_grid_search(
     features_df: pd.DataFrame,
     feature_matrix: np.ndarray,
     med_hist_df: pd.DataFrame,
-    patient_index: Dict[str, int],
-    cohort_idf: Dict[str, Dict[str, float]],
-    pid_to_ckey: Dict[str, str],
-) -> Tuple[Dict, Dict[str, float]]:
+    patient_index: dict[str, int],
+    cohort_idf: dict[str, dict[str, float]],
+    pid_to_ckey: dict[str, str],
+) -> tuple[dict, dict[str, float]]:
     """
     Grid search optimising for mean_auc_roc.
     Jaccard weight affects the similarity matrix → rebuilt per trial.
@@ -958,7 +957,7 @@ def main():
             for path in [sim_path, idx_path, pids_path, ckey_path, cfg_path]:
                 mlflow.log_artifact(path, artifact_path="model")
 
-    print(f"\nContent-Based Model v3 — DONE")
+    print("\nContent-Based Model v3 — DONE")
     print(f"Run ID  : {run_id}")
     print(f"Metrics : {metrics}")
 

@@ -31,13 +31,13 @@ if SRC_ROOT not in sys.path:
     sys.path.insert(0, SRC_ROOT)
 
 from recommender.engine import (
-    load_model,
-    recommend,
-    get_patient_features,
-    get_patient_known_medications,
-    _get_ch_client,
     CH_DB,
     DEFAULT_TOP_K,
+    _get_ch_client,
+    get_patient_features,
+    get_patient_known_medications,
+    load_model,
+    recommend,
 )
 
 # ── App setup ─────────────────────────────────────────────────────────────────

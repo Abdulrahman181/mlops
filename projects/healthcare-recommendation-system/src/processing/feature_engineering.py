@@ -21,11 +21,14 @@ Run via:
 import os
 from datetime import datetime
 
-from pyspark.sql import SparkSession, DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import (
-    ArrayType, FloatType, IntegerType,
-    ShortType, ByteType, TimestampType
+    ArrayType,
+    ByteType,
+    FloatType,
+    IntegerType,
+    TimestampType,
 )
 
 # ── Paths ──────────────────────────────────────────────────────────────────
@@ -474,7 +477,7 @@ def main():
     )
 
     print(f"\n{'='*60}")
-    print(f"Feature engineering complete.")
+    print("Feature engineering complete.")
     print(f"  patient_features: {row_count:,} rows written")
     print(f"  Output: {HDFS_FEATURES}/patient_features")
     print(f"{'='*60}\n")

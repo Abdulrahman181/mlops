@@ -4,7 +4,7 @@ Connects to Spark Standalone master by default.
 Switch SPARK_MASTER env var to 'yarn' for YARN cluster mode.
 """
 from pyspark.sql import SparkSession
-from src.utils.config import SPARK_MASTER, SPARK_EXECUTOR_MEMORY, SPARK_DRIVER_MEMORY
+from src.utils.config import SPARK_DRIVER_MEMORY, SPARK_EXECUTOR_MEMORY, SPARK_MASTER
 
 
 def get_spark(app_name: str = "HealthcareRec") -> SparkSession:

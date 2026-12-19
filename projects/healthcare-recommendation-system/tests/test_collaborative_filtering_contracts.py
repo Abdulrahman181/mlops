@@ -3,7 +3,6 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-
 SOURCE = Path(__file__).parents[1] / "src" / "models" / "collaborative_filtering.py"
 
 

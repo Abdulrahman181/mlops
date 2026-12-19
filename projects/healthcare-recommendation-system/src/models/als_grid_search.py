@@ -21,36 +21,36 @@ Or via Makefile:
     make run-als-grid-search
 """
 
-import os
 import itertools
+import os
 import tempfile
 import time
 
 os.environ["GIT_PYTHON_REFRESH"] = "quiet"
 
+# ── Re-use existing infrastructure ────────────────────────────────────────────
+# collaborative_filtering.py is mounted at the same path — import directly.
+import sys
+
 import mlflow
 import mlflow.spark
 import numpy as np
 import pandas as pd
-from typing import List, Dict
-
-from pyspark.sql import SparkSession, functions as F
 from pyspark.ml.recommendation import ALS
 from pyspark.mllib.evaluation import RankingMetrics
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
-# ── Re-use existing infrastructure ────────────────────────────────────────────
-# collaborative_filtering.py is mounted at the same path — import directly.
-import sys
 sys.path.insert(0, "/opt/airflow/src/models")
 
 from collaborative_filtering import (
-    get_spark,
-    get_ch_client,
-    load_interaction_matrix,
-    split_interactions,
+    _recall_at_k,
     build_ground_truth,
     build_predictions,
-    _recall_at_k,
+    get_ch_client,
+    get_spark,
+    load_interaction_matrix,
+    split_interactions,
 )
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ PARAM_GRID = {
 
 # ── 1. Generate parameter combinations ───────────────────────────────────────
 
-def generate_param_combinations(param_grid: dict)-> List[Dict]:
+def generate_param_combinations(param_grid: dict)-> list[dict]:
     """
     Returns a list of dicts, one per combination.
 

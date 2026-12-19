@@ -15,15 +15,12 @@ Run:
 from __future__ import annotations
 
 import os
-import sys
 
-import pandas as pd
-import numpy as np
-import requests
-import streamlit as st
 import matplotlib.pyplot as plt
-import matplotlib.ticker as mticker
+import pandas as pd
+import requests
 import seaborn as sns
+import streamlit as st
 
 # ── Config ────────────────────────────────────────────────────────────────────
 API_BASE  = os.environ.get("API_BASE_URL", "http://localhost:5050")

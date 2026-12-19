@@ -11,8 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-
-from churn_features import RAW_COLUMNS, engineer_features, positive_class_probability
+from churn_features import engineer_features, positive_class_probability
 
 ROOT = Path(__file__).resolve().parent
 ARTIFACT_DIR = ROOT / "artifacts"

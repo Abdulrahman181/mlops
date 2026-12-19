@@ -13,15 +13,14 @@ Task chain:
 
 from __future__ import annotations
 
-import os
-
 import json
-from datetime import datetime, timedelta
+import os
+from datetime import timedelta
 
 from airflow import DAG
-from airflow.utils.dates import days_ago
 from airflow.operators.python import PythonOperator
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
+from airflow.utils.dates import days_ago
 
 default_args = {
     "owner": "healthcare",
@@ -53,8 +52,8 @@ def _submit_spark_job(script_path: str, app_name: str, timeout_minutes: int = 60
     until it completes or times out. Raises on failure.
     """
     import time
-    import urllib.request
     import urllib.error
+    import urllib.request
 
     payload = {
         "action": "CreateSubmissionRequest",
@@ -151,8 +150,9 @@ def _feature_engineering(**ctx):
 
 
 def _load_features_to_clickhouse(**ctx):
-    import sys
     import io
+    import sys
+
     import pandas as pd
     from hdfs import InsecureClient
     from utils.clickhouse_client import get_client
@@ -164,7 +164,7 @@ def _load_features_to_clickhouse(**ctx):
     client_hdfs = InsecureClient(HDFS_URL, user='root')
 
     # 1. Truncate ClickHouse Table
-    client_ch.command(f"TRUNCATE TABLE IF EXISTS healthcare.patient_features")
+    client_ch.command("TRUNCATE TABLE IF EXISTS healthcare.patient_features")
     print("==> Truncated healthcare.patient_features")
 
     # 2. List files via WebHDFS

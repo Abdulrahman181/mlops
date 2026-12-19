@@ -19,18 +19,17 @@ Run via spark-submit from spark-master:
         /opt/airflow/src/models/hybrid_model.py
 """
 
-import os
-import json
-import tempfile
 import io
+import os
+
 import joblib
 import mlflow
 import mlflow.xgboost
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import roc_auc_score, average_precision_score
 from sklearn.preprocessing import normalize
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -264,7 +263,7 @@ def _save_model_to_hdfs(model, feature_cols: list) -> bool:
     Returns True on success, False on any error (non-fatal — MLflow artifact
     is always the primary store; HDFS is the serving copy).
     """
-    import io, joblib, requests
+    import requests
 
     try:
         # Serialise to bytes in memory
@@ -382,7 +381,7 @@ def train(dataset, features_df, meds_df, med_prev, sim_matrix):
         mlflow.log_metric("training_complete", 1)        
 
         print(f"\n{'='*60}")
-        print(f"Hybrid XGBoost Model — DONE")
+        print("Hybrid XGBoost Model — DONE")
         print(f"  AUC-ROC:           {auc_roc:.4f}")
         print(f"  Average Precision: {avg_prec:.4f}")
         print(f"  Run ID: {run_id}")

@@ -2,9 +2,8 @@
 validate.py — Pre-flight validation for Synthea CSV files.
 Called by dag_ingest_to_hdfs before anything touches HDFS or ClickHouse.
 """
-import os
 import csv
-
+import os
 
 # Minimum expected columns per table (subset — not exhaustive).
 # Validation fails fast if a column is missing entirely.

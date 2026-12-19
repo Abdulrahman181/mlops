@@ -13,14 +13,13 @@ Airflow container memory via pandas, which causes the task to hang.
 from __future__ import annotations
 
 import os
-
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-from airflow.utils.dates import days_ago
 from airflow.operators.python import PythonOperator
-from airflow.operators.trigger_dagrun import TriggerDagRunOperator  
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
+from airflow.utils.dates import days_ago
 
 default_args = {
     "owner": "healthcare",
@@ -63,22 +62,18 @@ with DAG(
     # Always truncate first so re-runs don't stack duplicate rows
     truncate = BashOperator(
         task_id="truncate_tables",
-        bash_command="""
+        bash_command=f"""
             set -e
             for TABLE in patients conditions medications observations encounters procedures; do
                 echo "  Truncating healthcare.$TABLE ..."
                 # Use --data to send a POST request
                 curl -s -u "${{CLICKHOUSE_USER}}:${{CLICKHOUSE_PASSWORD}}" \
-                     "http://{host}:8123/" \
-                     --data "TRUNCATE TABLE IF EXISTS {db}.$TABLE" \
+                     "http://{CH_HOST}:8123/" \
+                     --data "TRUNCATE TABLE IF EXISTS {CH_DB}.$TABLE" \
                      --fail
             done
             echo "==> All tables truncated"
-        """.format(
-            host=CH_HOST,
-            db=CH_DB,
-            user=CH_USER,
-        ),
+        """,
         env={
             "CLICKHOUSE_USER": CH_USER,
             "CLICKHOUSE_PASSWORD": os.environ.get("CLICKHOUSE_PASSWORD", ""),

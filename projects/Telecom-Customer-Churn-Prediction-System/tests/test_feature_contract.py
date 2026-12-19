@@ -1,7 +1,7 @@
 """Focused tests for the shared raw-input and inference contracts."""
 
-import unittest
 import sys
+import unittest
 from pathlib import Path
 
 import numpy as np
@@ -9,8 +9,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from churn_features import engineer_features, positive_class_probability, validate_input_frame
-
+from churn_features import (
+    engineer_features,
+    positive_class_probability,
+    validate_input_frame,
+)
 
 BASE_ROW = {
     "gender": "Male",

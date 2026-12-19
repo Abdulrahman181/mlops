@@ -12,7 +12,6 @@ Usage
 from __future__ import annotations
 
 import os
-from functools import lru_cache
 
 import clickhouse_connect
 from clickhouse_connect.driver.client import Client
@@ -47,7 +46,7 @@ def get_client() -> Client:
     )
 
 
-def query_df(sql: str) -> "pd.DataFrame":
+def query_df(sql: str) -> pd.DataFrame:
     """
     Execute a SELECT and return results as a pandas DataFrame.
     Convenience wrapper used by notebooks and ad-hoc scripts.
